@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/browser';
 import { inject } from '@vercel/analytics';
 import { App } from './App';
 import { installUtmInterceptor } from './utils/utm';
+import { installOracleLauncher } from './components/oracle';
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN?.trim();
 
@@ -877,6 +878,11 @@ if (!('__TAURI_INTERNALS__' in window) && !('__TAURI__' in window) && 'serviceWo
       console.warn('[PWA] Service worker registration failed:', err);
     });
 }
+
+// --- ORACLE launcher ---
+// Mounts a single floating button into the page that opens the
+// intelligence-failure-prevention overlay. Self-contained.
+installOracleLauncher();
 
 // --- SW/Cache Nuke Template ---
 // If stale service workers or caches cause issues after a major deploy, re-enable this block.

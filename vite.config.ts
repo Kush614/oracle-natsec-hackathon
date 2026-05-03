@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import cesium from 'vite-plugin-cesium';
 import { resolve, dirname, extname } from 'path';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 import { brotliCompress } from 'zlib';
@@ -573,6 +574,79 @@ const RSS_PROXY_ALLOWED_DOMAINS = new Set([
   'www.sciencedaily.com', 'feeds.nature.com', 'www.livescience.com', 'www.newscientist.com',
 ]);
 
+// ORACLE — dev-mode runner for /api/oracle/* edge functions.
+// Converts Node IncomingMessage → Web Request, runs the handler, writes back.
+function oracleApiPlugin(): Plugin {
+  return {
+    name: 'oracle-api',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const path = req.url?.split('?')[0];
+        if (!path?.startsWith('/api/oracle/')) return next();
+
+        const handlerName = path.replace('/api/oracle/', '').replace(/\/$/, '');
+        if (!handlerName) return next();
+
+        // Resolve relative to project root, blocking traversal.
+        if (!/^[a-z0-9_-]+$/i.test(handlerName)) {
+          res.statusCode = 400;
+          res.end('invalid handler name');
+          return;
+        }
+
+        const handlerPath = `/api/oracle/${handlerName}.ts`;
+        let mod: { default?: (req: Request) => Promise<Response> | Response };
+        try {
+          mod = await server.ssrLoadModule(handlerPath) as { default?: (req: Request) => Promise<Response> | Response };
+        } catch (err) {
+          // Not a module we own → pass through.
+          if (String(err).includes('Failed to load url')) return next();
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'load failed', detail: String(err).slice(0, 300) }));
+          return;
+        }
+        if (typeof mod.default !== 'function') return next();
+
+        try {
+          const port = server.config.server.port || 5173;
+          const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+          let body: string | undefined;
+          if (req.method && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) {
+              chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+            }
+            body = Buffer.concat(chunks).toString();
+          }
+          const headers: Record<string, string> = {};
+          for (const [k, v] of Object.entries(req.headers)) {
+            if (typeof v === 'string') headers[k] = v;
+            else if (Array.isArray(v)) headers[k] = v.join(', ');
+          }
+
+          const webReq = new Request(url.toString(), {
+            method: req.method,
+            headers,
+            body: body || undefined,
+          });
+          const webRes = await mod.default(webReq);
+          res.statusCode = webRes.status;
+          webRes.headers.forEach((value, key) => {
+            try { res.setHeader(key, value); } catch { /* ignore disallowed */ }
+          });
+          const text = await webRes.text();
+          res.end(text);
+        } catch (err) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'handler failed', detail: String(err).slice(0, 300) }));
+        }
+      });
+    },
+  };
+}
+
 function rssProxyPlugin(): Plugin {
   return {
     name: 'rss-proxy',
@@ -761,6 +835,8 @@ export default defineConfig(({ mode }) => {
         },
       },
       htmlVariantPlugin(activeMeta, activeVariant, isDesktopBuild),
+      oracleApiPlugin(),
+      cesium(),
       polymarketPlugin(),
       rssProxyPlugin(),
       youtubeLivePlugin(),

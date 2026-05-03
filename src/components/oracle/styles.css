@@ -1,0 +1,858 @@
+/* ORACLE — Dark intel terminal.
+   Shares typographic grammar with the landing page (Inter Tight display,
+   IBM Plex Mono kickers, hairline grid). Dark theme keeps it tactical;
+   the design DNA matches public-facing surfaces. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;700&display=swap');
+
+#oracle-overlay {
+  --orcl-bg: #080b0f;
+  --orcl-panel: rgba(12, 18, 26, 0.85);
+  --orcl-panel-strong: rgba(8, 14, 22, 0.94);
+  --orcl-border: rgba(0, 255, 136, 0.15);
+  --orcl-border-strong: rgba(0, 255, 136, 0.4);
+  --orcl-green: #00ff88;
+  --orcl-amber: #ffb347;
+  --orcl-red: #ff4455;
+  --orcl-blue: #4488ff;
+  --orcl-purple: #9966ff;
+  --orcl-cyan: #00d9ff;
+  --orcl-text: #e8f4f8;
+  --orcl-text-dim: #7a9baf;
+  --orcl-text-faint: #3a5a6f;
+
+  /* Type stack — mirrors landing-light.css */
+  --orcl-display: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --orcl-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --orcl-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: var(--orcl-bg);
+  color: var(--orcl-text);
+  font-family: var(--orcl-body);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: hidden;
+  display: none;
+}
+
+#oracle-overlay.open {
+  display: block;
+}
+
+#oracle-overlay * {
+  box-sizing: border-box;
+}
+
+/* ---- Globe canvas ----------------------------------------------- */
+#oracle-overlay .orcl-globe {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(0, 80, 60, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 30% 70%, rgba(0, 50, 80, 0.1) 0%, transparent 50%),
+    var(--orcl-bg);
+}
+
+#oracle-overlay .orcl-globe canvas {
+  display: block;
+}
+
+/* Dim the maplibre logo */
+#oracle-overlay .maplibregl-ctrl-attrib,
+#oracle-overlay .maplibregl-ctrl-logo {
+  display: none !important;
+}
+
+/* ---- Header ----------------------------------------------------- */
+#oracle-overlay .orcl-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4));
+  border-bottom: 1px solid var(--orcl-border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+#oracle-overlay .orcl-logo {
+  /* Display weight 600, tight tracking — landing-page grammar adapted to dark. */
+  font-family: var(--orcl-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--orcl-green);
+  font-size: 17px;
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+}
+
+#oracle-overlay .orcl-tagline {
+  /* Mono uppercase eyebrow next to the logo — matches .pl-eyebrow */
+  font-family: var(--orcl-mono);
+  font-weight: 700;
+  color: var(--orcl-text-dim);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#oracle-overlay .orcl-spacer {
+  flex: 1;
+}
+
+#oracle-overlay .orcl-stat {
+  /* Mirrors landing .pl-hero-metrics — mono lower-case caption + display value. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--orcl-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--orcl-text-faint);
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+  padding: 0 8px;
+  border-left: 1px solid var(--orcl-border);
+}
+
+#oracle-overlay .orcl-stat-val {
+  /* Display 500 + tabular nums + tight tracking — landing-page hero pattern. */
+  font-family: var(--orcl-display);
+  color: var(--orcl-text);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+
+#oracle-overlay .orcl-stat-val.crit { color: var(--orcl-red); }
+#oracle-overlay .orcl-stat-val.warn { color: var(--orcl-amber); }
+#oracle-overlay .orcl-stat-val.ok   { color: var(--orcl-green); }
+
+#oracle-overlay .orcl-defcon {
+  font-family: var(--orcl-mono);
+  padding: 4px 10px;
+  border: 1px solid var(--orcl-amber);
+  color: var(--orcl-amber);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  border-radius: 2px;
+  background: rgba(255, 179, 71, 0.08);
+}
+
+#oracle-overlay .orcl-clock {
+  font-family: var(--orcl-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--orcl-text);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+#oracle-overlay .orcl-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--orcl-text-dim);
+  border-left: 1px solid var(--orcl-border);
+  cursor: help;
+}
+#oracle-overlay .orcl-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orcl-text-faint);
+}
+#oracle-overlay .orcl-live-dot.on {
+  background: var(--orcl-green);
+  box-shadow: 0 0 8px var(--orcl-green);
+  animation: orcl-pulse 2s infinite;
+}
+#oracle-overlay .orcl-live-dot.off { background: var(--orcl-red); }
+#oracle-overlay .orcl-live-count { font-variant-numeric: tabular-nums; }
+
+#oracle-overlay .orcl-close {
+  background: transparent;
+  border: 1px solid var(--orcl-border-strong);
+  color: var(--orcl-text);
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#oracle-overlay .orcl-close:hover {
+  background: var(--orcl-red);
+  color: #000;
+  border-color: var(--orcl-red);
+}
+
+#oracle-overlay .orcl-demo-btn {
+  background: linear-gradient(135deg, var(--orcl-green), #00cc66);
+  color: #000;
+  border: none;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.4);
+}
+#oracle-overlay .orcl-demo-btn:hover { filter: brightness(1.2); }
+#oracle-overlay .orcl-demo-btn:disabled { opacity: 0.5; cursor: progress; }
+
+/* ---- Layer toggle box ------------------------------------------- */
+#oracle-overlay .orcl-layers {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  background: var(--orcl-panel);
+  border: 1px solid var(--orcl-border-strong);
+  padding: 12px 14px;
+  border-radius: 4px;
+  z-index: 9;
+  backdrop-filter: blur(10px);
+  min-width: 180px;
+}
+#oracle-overlay .orcl-layers-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--orcl-text-dim);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--orcl-border);
+  padding-bottom: 6px;
+}
+#oracle-overlay .orcl-layer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--orcl-text-dim);
+  transition: color 0.1s;
+}
+#oracle-overlay .orcl-layer:hover { color: var(--orcl-text); }
+#oracle-overlay .orcl-layer.on { color: var(--orcl-green); }
+#oracle-overlay .orcl-layer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orcl-text-faint);
+}
+#oracle-overlay .orcl-layer.on .orcl-layer-dot { background: var(--orcl-green); box-shadow: 0 0 6px var(--orcl-green); }
+
+/* ---- Floating panel base ---------------------------------------- */
+#oracle-overlay .orcl-panel {
+  position: absolute;
+  background: var(--orcl-panel);
+  border: 1px solid var(--orcl-border-strong);
+  border-radius: 4px;
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  z-index: 8;
+}
+
+#oracle-overlay .orcl-panel-header {
+  padding: 8px 12px 8px 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--orcl-border);
+  background: rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+  position: relative;
+}
+/* Draggable hint — six dots in the upper-left corner of the header */
+#oracle-overlay .orcl-panel-header::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 12px;
+  transform: translateY(-50%);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--orcl-text-faint) 1px, transparent 1.5px),
+    radial-gradient(circle at 1px 5px, var(--orcl-text-faint) 1px, transparent 1.5px),
+    radial-gradient(circle at 1px 9px, var(--orcl-text-faint) 1px, transparent 1.5px),
+    radial-gradient(circle at 5px 1px, var(--orcl-text-faint) 1px, transparent 1.5px),
+    radial-gradient(circle at 5px 5px, var(--orcl-text-faint) 1px, transparent 1.5px),
+    radial-gradient(circle at 5px 9px, var(--orcl-text-faint) 1px, transparent 1.5px);
+  background-repeat: no-repeat;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+#oracle-overlay .orcl-panel-header:hover::before { opacity: 1; }
+
+#oracle-overlay .orcl-panel-title {
+  /* Same pattern as landing .pl-h3 — display, weight 600, negative tracking.
+     Color stays green for the dark-tactical accent. */
+  font-family: var(--orcl-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--orcl-green);
+  text-transform: none;
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.35);
+}
+
+#oracle-overlay .orcl-panel-sub {
+  /* Eyebrow-style subtitle — uppercase mono kicker, matches landing .pl-eyebrow. */
+  margin-left: auto;
+  font-family: var(--orcl-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--orcl-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#oracle-overlay .orcl-panel-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#oracle-overlay .orcl-panel-body::-webkit-scrollbar { width: 6px; }
+#oracle-overlay .orcl-panel-body::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+#oracle-overlay .orcl-panel-body::-webkit-scrollbar-thumb { background: var(--orcl-border-strong); border-radius: 3px; }
+
+/* ---- PHANTOM list ----------------------------------------------- */
+#oracle-overlay .orcl-vessel-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--orcl-border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+#oracle-overlay .orcl-vessel-row:hover { background: rgba(0, 255, 136, 0.05); }
+#oracle-overlay .orcl-vessel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+#oracle-overlay .orcl-vessel-name {
+  font-weight: 600;
+  color: var(--orcl-text);
+  font-size: 13px;
+}
+#oracle-overlay .orcl-vessel-meta {
+  font-size: 10px;
+  color: var(--orcl-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+#oracle-overlay .orcl-vessel-score {
+  font-family: var(--orcl-display);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#oracle-overlay .orcl-vessel-score.crit { color: var(--orcl-red); }
+#oracle-overlay .orcl-vessel-score.warn { color: var(--orcl-amber); }
+#oracle-overlay .orcl-vessel-score.ok   { color: var(--orcl-blue); }
+
+/* ---- Vessel detail ---------------------------------------------- */
+#oracle-overlay .orcl-vessel-detail {
+  padding-top: 8px;
+}
+#oracle-overlay .orcl-score-bar {
+  display: grid;
+  grid-template-columns: 80px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  margin: 4px 0;
+}
+#oracle-overlay .orcl-score-bar-label {
+  color: var(--orcl-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+}
+#oracle-overlay .orcl-score-bar-track {
+  height: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--orcl-border);
+  position: relative;
+  overflow: hidden;
+}
+#oracle-overlay .orcl-score-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--orcl-green);
+}
+#oracle-overlay .orcl-score-bar-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+#oracle-overlay .orcl-reason {
+  font-size: 11px;
+  color: var(--orcl-text-dim);
+  padding: 4px 0;
+  padding-left: 14px;
+  position: relative;
+}
+#oracle-overlay .orcl-reason::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--orcl-amber);
+}
+
+/* ---- Warnings inbox --------------------------------------------- */
+#oracle-overlay .orcl-warning {
+  border: 1px solid var(--orcl-border);
+  border-left: 3px solid var(--orcl-amber);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: rgba(0, 0, 0, 0.3);
+}
+#oracle-overlay .orcl-warning:hover { border-color: var(--orcl-border-strong); }
+#oracle-overlay .orcl-warning.overdue { border-left-color: var(--orcl-red); }
+#oracle-overlay .orcl-warning.never-received {
+  border-left-color: var(--orcl-red);
+  background: rgba(255, 68, 85, 0.08);
+  animation: orcl-pulse 2s infinite;
+}
+#oracle-overlay .orcl-warning.rejected { border-left-color: var(--orcl-text-faint); opacity: 0.6; }
+#oracle-overlay .orcl-warning.acted { border-left-color: var(--orcl-green); }
+
+#oracle-overlay .orcl-warning-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#oracle-overlay .orcl-warning-state {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-weight: 700;
+}
+#oracle-overlay .orcl-warning-state.ISSUED { color: var(--orcl-amber); }
+#oracle-overlay .orcl-warning-state.RECEIVED { color: var(--orcl-blue); }
+#oracle-overlay .orcl-warning-state.REVIEWED { color: var(--orcl-cyan); }
+#oracle-overlay .orcl-warning-state.ACTED_ON { color: var(--orcl-green); }
+#oracle-overlay .orcl-warning-state.FORMALLY_REJECTED { color: var(--orcl-text-faint); }
+
+#oracle-overlay .orcl-warning-text {
+  font-size: 12px;
+  color: var(--orcl-text);
+  margin: 6px 0;
+  line-height: 1.4;
+}
+
+#oracle-overlay .orcl-convergence {
+  background: linear-gradient(90deg, rgba(255, 68, 85, 0.2), rgba(255, 68, 85, 0.05));
+  border: 1px solid var(--orcl-red);
+  padding: 10px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--orcl-red);
+  letter-spacing: 0.06em;
+  animation: orcl-pulse 1.5s infinite;
+}
+
+@keyframes orcl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* ---- DEAD STAR kanban ------------------------------------------- */
+#oracle-overlay .orcl-kanban {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  height: 100%;
+}
+#oracle-overlay .orcl-kanban-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 4px;
+}
+#oracle-overlay .orcl-kanban-header {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 4px 8px;
+  border-bottom: 2px solid currentColor;
+  position: sticky;
+  top: 0;
+  background: var(--orcl-panel-strong);
+}
+#oracle-overlay .orcl-kanban-header.GREEN { color: var(--orcl-green); }
+#oracle-overlay .orcl-kanban-header.AMBER { color: var(--orcl-amber); }
+#oracle-overlay .orcl-kanban-header.RED   { color: var(--orcl-red); }
+
+#oracle-overlay .orcl-assumption {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--orcl-border);
+  padding: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+#oracle-overlay .orcl-assumption.RED   { border-left: 3px solid var(--orcl-red); }
+#oracle-overlay .orcl-assumption.AMBER { border-left: 3px solid var(--orcl-amber); }
+#oracle-overlay .orcl-assumption.GREEN { border-left: 3px solid var(--orcl-green); }
+#oracle-overlay .orcl-assumption.never-reassessed {
+  border: 1px dashed var(--orcl-amber);
+  background: rgba(255, 179, 71, 0.06);
+}
+#oracle-overlay .orcl-assumption-text {
+  color: var(--orcl-text);
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+#oracle-overlay .orcl-assumption-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--orcl-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+#oracle-overlay .orcl-assumption-bar {
+  height: 3px;
+  background: rgba(0, 0, 0, 0.5);
+  margin: 4px 0;
+  position: relative;
+}
+#oracle-overlay .orcl-assumption-bar-fill {
+  position: absolute; inset: 0 auto 0 0;
+}
+#oracle-overlay .orcl-assumption.RED .orcl-assumption-bar-fill   { background: var(--orcl-red); }
+#oracle-overlay .orcl-assumption.AMBER .orcl-assumption-bar-fill { background: var(--orcl-amber); }
+#oracle-overlay .orcl-assumption.GREEN .orcl-assumption-bar-fill { background: var(--orcl-green); }
+
+#oracle-overlay .orcl-blocked-banner {
+  background: rgba(255, 68, 85, 0.15);
+  border: 1px solid var(--orcl-red);
+  color: var(--orcl-red);
+  padding: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* ---- ORACLE leaderboard ---------------------------------------- */
+#oracle-overlay .orcl-analyst {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--orcl-border);
+}
+#oracle-overlay .orcl-rank {
+  font-family: var(--orcl-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--orcl-text-faint);
+  text-align: center;
+}
+#oracle-overlay .orcl-rank.gold { color: var(--orcl-green); }
+#oracle-overlay .orcl-rank.silver { color: var(--orcl-cyan); }
+#oracle-overlay .orcl-rank.bronze { color: var(--orcl-amber); }
+
+#oracle-overlay .orcl-analyst-name {
+  font-weight: 600;
+  color: var(--orcl-text);
+}
+#oracle-overlay .orcl-analyst-rank-text {
+  font-size: 10px;
+  color: var(--orcl-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#oracle-overlay .orcl-brier {
+  text-align: right;
+}
+#oracle-overlay .orcl-brier-val {
+  font-family: var(--orcl-display);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#oracle-overlay .orcl-brier-val.ok { color: var(--orcl-green); }
+#oracle-overlay .orcl-brier-val.warn { color: var(--orcl-amber); }
+#oracle-overlay .orcl-brier-val.crit { color: var(--orcl-red); }
+
+/* ---- TELEPHONE diff ----------------------------------------------- */
+#oracle-overlay .orcl-telephone {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: 100%;
+  overflow: hidden;
+}
+#oracle-overlay .orcl-telephone-col {
+  border: 1px solid var(--orcl-border);
+  padding: 10px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#oracle-overlay .orcl-telephone-col h4 {
+  font-family: var(--orcl-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  margin: 0 0 8px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--orcl-border);
+  color: var(--orcl-cyan);
+  text-transform: uppercase;
+}
+#oracle-overlay .orcl-telephone-col.brief h4 { color: var(--orcl-amber); }
+
+#oracle-overlay .orcl-distortion-score {
+  font-family: var(--orcl-display);
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid currentColor;
+}
+#oracle-overlay .orcl-distortion-score.severe { color: var(--orcl-red); }
+#oracle-overlay .orcl-distortion-score.moderate { color: var(--orcl-amber); }
+#oracle-overlay .orcl-distortion-score.minor { color: var(--orcl-green); }
+
+#oracle-overlay .orcl-finding {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  border-left: 3px solid;
+}
+#oracle-overlay .orcl-finding.severe { border-color: var(--orcl-red); background: rgba(255, 68, 85, 0.08); }
+#oracle-overlay .orcl-finding.moderate { border-color: var(--orcl-amber); background: rgba(255, 179, 71, 0.06); }
+#oracle-overlay .orcl-finding-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--orcl-text-faint);
+  margin-bottom: 2px;
+}
+
+/* ---- Verification popup ----------------------------------------- */
+#oracle-overlay .orcl-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+#oracle-overlay .orcl-modal-backdrop.open { display: flex; }
+#oracle-overlay .orcl-modal {
+  background: var(--orcl-panel-strong);
+  border: 1px solid var(--orcl-border-strong);
+  border-radius: 4px;
+  padding: 24px;
+  width: min(720px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+#oracle-overlay .orcl-modal h3 {
+  font-family: var(--orcl-display);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--orcl-green);
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+}
+#oracle-overlay .orcl-modal textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--orcl-text);
+  border: 1px solid var(--orcl-border-strong);
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 2px;
+  resize: vertical;
+}
+#oracle-overlay .orcl-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+#oracle-overlay .orcl-btn {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--orcl-border-strong);
+  color: var(--orcl-text);
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#oracle-overlay .orcl-btn:hover { border-color: var(--orcl-green); color: var(--orcl-green); }
+#oracle-overlay .orcl-btn.danger { color: var(--orcl-red); border-color: var(--orcl-red); }
+#oracle-overlay .orcl-btn.danger:hover { background: var(--orcl-red); color: #000; }
+#oracle-overlay .orcl-btn.primary { background: var(--orcl-green); color: #000; border-color: var(--orcl-green); }
+#oracle-overlay .orcl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---- Tab bar ---------------------------------------------------- */
+#oracle-overlay .orcl-tabbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4));
+  border-top: 1px solid var(--orcl-border);
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+#oracle-overlay .orcl-tab {
+  /* Mono uppercase nav — matches landing .pl-nav-links spec. */
+  flex: 1;
+  padding: 10px 16px;
+  font-family: var(--orcl-mono);
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--orcl-text-faint);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--orcl-border);
+  cursor: pointer;
+  text-transform: uppercase;
+  text-align: center;
+  transition: all 0.15s;
+}
+#oracle-overlay .orcl-tab:last-child { border-right: none; }
+#oracle-overlay .orcl-tab:hover { color: var(--orcl-text); background: rgba(0, 255, 136, 0.05); }
+#oracle-overlay .orcl-tab.active {
+  color: var(--orcl-green);
+  background: rgba(0, 255, 136, 0.1);
+  border-top: 2px solid var(--orcl-green);
+  margin-top: -1px;
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.4);
+}
+
+/* ---- Toast (Demo Mode narration) -------------------------------- */
+#oracle-overlay .orcl-toast {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--orcl-panel-strong);
+  border: 1px solid var(--orcl-green);
+  padding: 10px 18px;
+  font-size: 12px;
+  color: var(--orcl-green);
+  letter-spacing: 0.06em;
+  z-index: 50;
+  border-radius: 2px;
+  max-width: 600px;
+  text-align: center;
+  box-shadow: 0 0 24px rgba(0, 255, 136, 0.3);
+  animation: orcl-toast-in 0.3s;
+}
+@keyframes orcl-toast-in {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---- Launcher button (in main app) ------------------------------ */
+.oracle-launcher {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+  color: #000;
+  border: none;
+  padding: 10px 18px;
+  font-family: var(--orcl-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 16px rgba(0, 255, 136, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.oracle-launcher:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 255, 136, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Layouts (panel positioning) -------------------------------- */
+#oracle-overlay .orcl-panel.right-stack { top: 70px; right: 16px; width: 360px; max-height: calc(100vh - 140px); }
+#oracle-overlay .orcl-panel.right-stack.bottom { top: auto; bottom: 60px; max-height: 50vh; }
+#oracle-overlay .orcl-panel.left-stack  { top: 280px; left: 16px; width: 320px; max-height: calc(100vh - 350px); }
+#oracle-overlay .orcl-panel.center-large { top: 100px; left: 50%; transform: translateX(-50%); width: min(900px, 90vw); height: calc(100vh - 180px); }
+#oracle-overlay .orcl-panel.fullwidth { top: 70px; left: 16px; right: 16px; bottom: 60px; }
+
+/* ---- helpers ---------------------------------------------------- */
+#oracle-overlay .orcl-empty {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--orcl-text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+#oracle-overlay .orcl-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#oracle-overlay .orcl-pill.crit { color: var(--orcl-red); }
+#oracle-overlay .orcl-pill.warn { color: var(--orcl-amber); }
+#oracle-overlay .orcl-pill.ok   { color: var(--orcl-green); }
+#oracle-overlay .orcl-pill.info { color: var(--orcl-blue); }
